@@ -1,0 +1,16 @@
+{
+  "name": "Turris Invicta : Les Archers du Rempart",
+  "short_name": "Turris Invicta",
+  "description": "Simili de TowerFall Ascension : archers, flèches spéciales et arène toroïdale. Aventure en 10 étapes, duels, coop.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050912",
+  "theme_color": "#091224",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

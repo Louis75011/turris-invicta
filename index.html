@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Turris Invicta : Les Archers du Rempart</title>
+  <meta name="description" content="Simili de TowerFall Ascension : des archers défendent la tour dans une arène toroïdale. Aventure en 10 étapes avec deux boss, solo, avec compagnon IA ou à deux, duels en arène, armurerie. Clavier ou manette." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="La salle de jeux" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="Turris Invicta : Les Archers du Rempart" />
+  <meta property="og:description" content="Simili de TowerFall Ascension : trois flèches, des flèches spéciales, une arène où l'on sort d'un bord pour rentrer par l'autre. Aventure en 10 étapes, duels, coop." />
+  <meta property="og:url" content="https://turris-invicta.vercel.app/" />
+  <meta property="og:image" content="https://turris-invicta.vercel.app/img/partage.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Turris Invicta : des archers sur les remparts d'une tour, une flèche en vol" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://turris-invicta.vercel.app/img/partage.jpg?v=1" />
+  <meta name="theme-color" content="#091224" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Turris Invicta" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app-frame">
+  <!-- Pilier Gauche : Joueur 1 & Trésor -->
+  <aside class="side-pillar" id="left-pillar">
+    <div>
+      <div class="pillar-card" style="margin-bottom: 10px;">
+        <div class="pillar-title">Trésor du Rempart</div>
+        <div class="stat-row">
+          <span>Écus d'or</span>
+          <span class="gold-badge" id="hud-gold">80</span>
+        </div>
+        <div class="stat-row">
+          <span>Difficulté</span>
+          <span id="hud-diff">Normal</span>
+        </div>
+        <div class="stat-row">
+          <span>Manettes</span>
+          <span id="hud-pads">0</span>
+        </div>
+      </div>
+
+      <div class="pillar-card" id="hud-p1-card">
+        <div class="pillar-title" id="hud-p1-name">Joueur 1</div>
+        <div class="stat-row">
+          <span>Carquois</span>
+          <span id="hud-p1-arrows">3</span>
+        </div>
+        <div class="stat-row">
+          <span>Flèche active</span>
+          <span id="hud-p1-arrow-type">Standard</span>
+        </div>
+        <div class="stat-row">
+          <span>Protection</span>
+          <span id="hud-p1-shield">Aucune</span>
+        </div>
+        <div class="stat-row">
+          <span>Score / Kills</span>
+          <span id="hud-p1-score">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pillar-card">
+      <div class="pillar-title">Commandes rapides</div>
+      <div style="font-size: 11.5px; line-height: 1.45; color: #cbd5e1;">
+        <div><strong>J1 :</strong> ZQSD ou WASD + Espace (saut)</div>
+        <div><strong>Tir / Esq :</strong> E ou G (tir) / Maj ou R (esquive)</div>
+        <div><strong>Plein écran :</strong> Touche F</div>
+        <div><strong>Pause :</strong> Échap ou Start</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zone de jeu centrale 4:3 (960x720) -->
+  <canvas id="game-canvas" width="960" height="720"></canvas>
+
+  <!-- Pilier Droit : Joueur 2 / Étape & Actions -->
+  <aside class="side-pillar" id="right-pillar">
+    <div>
+      <div class="pillar-card" style="margin-bottom: 10px;">
+        <div class="pillar-title" id="hud-mode-title">Campagne</div>
+        <div class="stat-row">
+          <span>Étape</span>
+          <span id="hud-stage">1 / 10</span>
+        </div>
+        <div class="stat-row">
+          <span>Vies communes</span>
+          <span id="hud-lives">4</span>
+        </div>
+        <div class="stat-row">
+          <span>Ennemis</span>
+          <span id="hud-enemies">0</span>
+        </div>
+      </div>
+
+      <div class="pillar-card" id="hud-p2-card">
+        <div class="pillar-title" id="hud-p2-name">Allié / J2</div>
+        <div class="stat-row">
+          <span>Statut</span>
+          <span id="hud-p2-status">Inactif</span>
+        </div>
+        <div class="stat-row">
+          <span>Carquois</span>
+          <span id="hud-p2-arrows">-</span>
+        </div>
+        <div class="stat-row">
+          <span>Flèche active</span>
+          <span id="hud-p2-arrow-type">-</span>
+        </div>
+        <div class="stat-row">
+          <span>Score / Kills</span>
+          <span id="hud-p2-score">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pillar-card">
+      <div class="pillar-title">Actions</div>
+      <div class="top-bar-actions">
+        <button class="mini-btn" id="btn-hud-pause" type="button">Pause (Échap)</button>
+        <button class="mini-btn" id="btn-hud-fs" type="button">Plein écran (F)</button>
+        <button class="mini-btn" id="btn-hud-guide" type="button">Comment jouer</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ÉCRAN 1 : MENU PRINCIPAL -->
+  <section class="overlay" id="screen-title">
+    <div class="panel">
+      <h1>TURRIS INVICTA</h1>
+      <div class="subtitle">Les Archers du Rempart : ascension et duel toroïdal</div>
+      <div class="homage">Simili de TowerFall Ascension</div>
+
+      <div style="display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; font-size: 14px;">
+        <div>Trésor disponible : <span class="gold-badge" id="menu-gold">80 écus d'or</span></div>
+        <div>Progression : <strong id="menu-progress">Étape 1 / 10</strong></div>
+        <div>Difficulté : <strong id="menu-diff-label">Normal</strong></div>
+      </div>
+
+      <div class="btn-grid">
+        <button class="primary menu-item" data-action="setup-adventure-solo" type="button">
+          Aventure : 1 Joueur (Solo)
+        </button>
+        <button class="primary menu-item" data-action="setup-adventure-ai" type="button">
+          Aventure : 1 Joueur + Compagnon IA
+        </button>
+        <button class="primary menu-item" data-action="setup-adventure-coop" type="button">
+          Aventure : 2 Joueurs Coop (Local)
+        </button>
+        <button class="menu-item" data-action="setup-versus-ai" type="button">
+          Duel en Arène : 1J contre IA
+        </button>
+        <button class="menu-item" data-action="setup-versus-2p" type="button">
+          Duel en Arène : 2 Joueurs
+        </button>
+        <button class="menu-item" data-action="open-shop" type="button">
+          Armurerie, Archers et Tenues
+        </button>
+        <button class="menu-item" data-action="open-controls" type="button">
+          Commandes et Règles Tactiques
+        </button>
+        <button class="menu-item" data-action="guide" type="button">
+        Comment jouer
+      </button>
+      <button class="menu-item" data-action="toggle-fullscreen" type="button">
+          Basculer Plein Écran (F)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 2 : PRÉPARATION DE PARTIE (ARCHERS, TENUES, ÉTAPE / VARIANTES) -->
+  <section class="overlay hidden" id="screen-setup">
+    <div class="panel">
+      <h2 id="setup-heading">Préparation de l'Expédition</h2>
+
+      <div class="setup-columns">
+        <!-- Joueur 1 -->
+        <div class="player-box">
+          <div class="pillar-title">Joueur 1 (Clavier ZQSD ou Manette 1)</div>
+          <div class="selector-row">
+            <span>Archer :</span>
+            <div>
+              <button type="button" id="p1-char-prev">&lt;</button>
+              <strong id="p1-char-name" style="margin: 0 8px;">Marcus Valerius</strong>
+              <button type="button" id="p1-char-next">&gt;</button>
+            </div>
+          </div>
+          <div class="selector-row">
+            <span>Tenue :</span>
+            <div>
+              <button type="button" id="p1-outfit-prev">&lt;</button>
+              <strong id="p1-outfit-name" style="margin: 0 8px;">Tunique de Milice</strong>
+              <button type="button" id="p1-outfit-next">&gt;</button>
+            </div>
+          </div>
+          <div id="p1-char-perk" style="font-size: 12px; color: #ffd166; margin-top: 6px;"></div>
+        </div>
+
+        <!-- Joueur 2 / IA -->
+        <div class="player-box" id="p2-setup-box">
+          <div class="pillar-title" id="p2-setup-title">Joueur 2 / Compagnon</div>
+          <div class="selector-row">
+            <span>Archer :</span>
+            <div>
+              <button type="button" id="p2-char-prev">&lt;</button>
+              <strong id="p2-char-name" style="margin: 0 8px;">Jeanne d'Arc</strong>
+              <button type="button" id="p2-char-next">&gt;</button>
+            </div>
+          </div>
+          <div class="selector-row">
+            <span>Tenue :</span>
+            <div>
+              <button type="button" id="p2-outfit-prev">&lt;</button>
+              <strong id="p2-outfit-name" style="margin: 0 8px;">Tunique de Milice</strong>
+              <button type="button" id="p2-outfit-next">&gt;</button>
+            </div>
+          </div>
+          <div id="p2-char-perk" style="font-size: 12px; color: #ffd166; margin-top: 6px;"></div>
+        </div>
+      </div>
+
+      <!-- Sélection d'étape (Aventure) -->
+      <div id="setup-adventure-stages">
+        <div class="pillar-title">Choisir l'étape de départ (8 Niveaux + 2 Boss)</div>
+        <div class="stage-grid" id="stage-selector-grid"></div>
+      </div>
+
+      <!-- Variantes (Versus) -->
+      <div id="setup-versus-variants" class="hidden">
+        <div class="pillar-title">Variantes de l'Arène (Premier à 5 manches)</div>
+        <div class="variant-list" id="variant-selector-grid"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 16px; gap: 12px;">
+        <button type="button" id="btn-setup-back">Retour au Menu</button>
+        <button type="button" class="primary" id="btn-setup-start">Lancer la Partie</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 3 : ARMURERIE & BOUTIQUE -->
+  <section class="overlay hidden" id="screen-shop">
+    <div class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>Armurerie et Trésor du Rempart</h2>
+        <div>Bourse : <span class="gold-badge" id="shop-gold">80 écus d'or</span></div>
+      </div>
+
+      <div class="shop-tabs">
+        <button type="button" class="shop-tab-btn primary" data-tab="chars">Archers (6)</button>
+        <button type="button" class="shop-tab-btn" data-tab="outfits">Tenues et Parures (5)</button>
+        <button type="button" class="shop-tab-btn" data-tab="upgrades">Dotations de Départ (4)</button>
+      </div>
+
+      <div class="shop-grid" id="shop-items-container"></div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 16px;">
+        <button type="button" id="btn-shop-back">Retour au Menu</button>
+        <button type="button" class="danger mini-btn" id="btn-reset-save">Réinitialiser la sauvegarde</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 4 : COMMANDES & RÈGLES -->
+  <section class="overlay hidden" id="screen-controls">
+    <div class="panel">
+      <h2>Commandes et Mécaniques Tactiques</h2>
+      <table class="controls-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Joueur 1 (Clavier)</th>
+            <th>Joueur 2 (Clavier)</th>
+            <th>Manette (PC / Steam Deck)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Déplacement / Visée 8 dir.</td>
+            <td>Z, Q, S, D (ou Flèches en Solo)</td>
+            <td>Flèches directionnelles</td>
+            <td>Stick gauche ou Croix</td>
+          </tr>
+          <tr>
+            <td>Saut / Saut mural</td>
+            <td>Espace</td>
+            <td>Entrée ou M</td>
+            <td>Bouton A (Croix)</td>
+          </tr>
+          <tr>
+            <td>Bander l'arc / Tirer</td>
+            <td>E ou G (maintenir pour viser, relâcher pour tirer)</td>
+            <td>K ou Ctrl Droit</td>
+            <td>Bouton X ou Gâchette RT</td>
+          </tr>
+          <tr>
+            <td>Esquive / Capturer flèche</td>
+            <td>Maj gauche ou R</td>
+            <td>L ou 0 (Pavé num.)</td>
+            <td>Bouton B ou Gâchette RB/LB</td>
+          </tr>
+          <tr>
+            <td>Menu Pause</td>
+            <td>Échap</td>
+            <td>Échap</td>
+            <td>Bouton Start</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="font-size: 13px; line-height: 1.5; color: #e2e8f0; margin-top: 10px;">
+        <p><strong>1. Espace toroïdal :</strong> Franchir un bord de l'écran téléporte instantanément le personnage ou la flèche du côté opposé avec la même vitesse.</p>
+        <p><strong>2. Capture de flèche :</strong> Déclenchez une esquive au moment où une flèche ennemie approche pour l'attraper à mains nues et l'ajouter à votre carquois. Attrapez-les toutes !</p>
+        <p><strong>3. Écrasement (Stomp) :</strong> Sautez sur la tête d'un ennemi pour l'éliminer ou briser son bouclier frontal tout en rebondissant. Les plombiers des aqueducs en savent quelque chose.</p>
+        <p><strong>4. Réanimation en Coop :</strong> Restez 1,5 seconde près de la bannière d'un allié tombé pour le relever sans perdre de vie commune.</p>
+      </div>
+
+      <div style="margin-top: 16px; text-align: right;">
+        <button type="button" class="primary" id="btn-controls-back">Fermer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 6 : BILAN D'ÉTAPE / FIN DE PARTIE -->
+  <section class="overlay hidden" id="screen-end">
+    <div class="panel" style="max-width: 600px; text-align: center;">
+      <h2 id="end-title">Étape Accomplie</h2>
+      <p id="end-subtitle" style="margin: 10px 0; font-size: 15px; color: #e2e8f0;"></p>
+      <div id="end-rewards" style="margin: 14px 0; padding: 12px; background: rgba(9, 18, 36, 0.7); border-radius: 6px; border: 1px solid var(--gold-dim);"></div>
+      <div style="display: flex; justify-content: center; gap: 12px; margin-top: 18px;">
+        <button type="button" id="btn-end-menu">Menu Principal</button>
+        <button type="button" class="primary" id="btn-end-next">Étape Suivante</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-version">Turris Invicta v1.0.0 : simili de TowerFall Ascension</div>
+
+  <noscript>Ce jeu a besoin de JavaScript.</noscript>
+  <script src="js/socle.js"></script>
+  <script src="js/donnees.js"></script>
+  <script src="js/sauvegarde.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/niveaux.js"></script>
+  <script src="js/entrees.js"></script>
+  <script src="js/moteur.js"></script>
+  <script src="js/rendu.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/jeu.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
