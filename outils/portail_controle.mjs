@@ -31,8 +31,8 @@ for (const [name, w, h] of [['grand', 1920, 1080], ['moyen', 1280, 800], ['table
     await page.screenshot({ path: path.join(out, `${name}-${mode}.png`), fullPage: true });
     if (name === 'grand' && mode === 'complet') {
       // slideshow: card 7 should change picture within about 2.5 s, crossfade keeps two images for a moment
-      const src = () => page.evaluate(() => [...document.querySelectorAll('ul > li:last-child .art img')].map((i) => i.src.split('/').pop()).join(','));
-      await page.locator('ul > li:last-child').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+      const src = () => page.evaluate(() => [...document.querySelectorAll('ul > li:nth-child(4) .art img')].map((i) => i.src.split('/').pop()).join(','));
+      await page.locator('ul > li:nth-child(4)').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
       const before = await src();
       await page.waitForTimeout(2600);
       const after = await src();
