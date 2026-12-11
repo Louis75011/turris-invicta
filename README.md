@@ -31,6 +31,10 @@ Hommage amateur, gratuit et sans lien avec les auteurs de *TowerFall Ascension*.
 
 Les manettes virtuelles du Steam Deck sont écartées quand une vraie manette est présente.
 
+### Téléphone et tablette
+
+Sur écran tactile, une croix glissante (8 directions avec un seul pouce) apparaît à gauche, et les boutons SAUT, TIR et ESQ. à droite. Téléphone tenu debout : le jeu reste en haut, les commandes occupent une bande en bas, avec une ligne d'état (étape, vies, ennemis, flèches). Téléphone couché : les commandes flottent, translucides, sur les coins. Elles se cachent quand une manette est branchée (et reviennent si l'on touche l'écran), et sur les menus. Le bouton d'angle en haut à droite passe en plein écran et tente de verrouiller le paysage. Code commun aux deux jeux : `js/tactile.js`.
+
 ## Menu Pause commun
 
 `js/socle.js` est le menu commun de la salle de jeux : volumes (musique, bruitages), difficulté à trois niveaux (vies communes, points de vie et vitesse des ennemis), plein écran, commandes, records, code de sauvegarde, « Comment jouer » (tutoriel en bulles à la première partie), retour au titre et retour à la salle de jeux.
@@ -60,6 +64,14 @@ node outils/controle.mjs
 ```
 
 Le contrôle (Playwright, Chromium sans fenêtre, sans son) passe tous les écrans, joue au clavier et à une manette simulée, fait jouer des aventures et des duels entiers à l'IA, mesure la fluidité et exige zéro erreur de console.
+
+## Contrôle tactile
+
+```bash
+node outils/tactile_controle.mjs . turris <dossier-des-captures>
+```
+
+Téléphone vertical et horizontal, tablette, deux pouces à la fois, manette branchée, ordinateur sans rien d'affiché.
 
 ## Licence
 

@@ -64,6 +64,7 @@ window.Salle.init({
     ["Esquive, capture de flèche", "Maj gauche ou R", "B ou gâchettes"],
     ["Joueur 2", "Flèches, Entrée, K, L", "Seconde manette"],
     ["Plein écran", "F", ""],
+    ["Sur téléphone ou tablette", "Croix glissante à gauche (8 directions), boutons SAUT, TIR et ESQ. à droite", ""],
     ["Pause", "Échap", "Start"]
   ],
   onPause: () => {
@@ -94,6 +95,30 @@ window.Salle.init({
   guide: () => guideSteps(),
   button: { top: "8px", left: "8px" }
 });
+
+// Écrans tactiles : croix glissante et trois boutons, convertis en touches du joueur 1
+if (window.Tactile) {
+  window.Tactile.init({
+    keys: { l: "KeyA", r: "KeyD", u: "KeyW", d: "KeyS" },
+    buttons: [
+      { id: "a", label: "SAUT", code: "Space" },
+      { id: "b", label: "TIR", code: "KeyE" },
+      { id: "c", label: "ESQ.", code: "ShiftLeft" }
+    ],
+    // only while a stage or duel is on screen: the menus are made of ordinary buttons
+    active: () => game.state === "playing" || game.state === "paused",
+    hud: () => {
+      const p1 = game.players[0];
+      const adv = game.mode.startsWith("adventure");
+      const parts = [];
+      if (adv) parts.push(`Étape ${(STAGES[game.stageIndex] || STAGES[0]).num}`, `Vies ${game.sharedLives}`);
+      else parts.push(`Manche ${game.roundScore[0] + game.roundScore[1] + 1}`, `${game.roundScore[0]} à ${game.roundScore[1]}`);
+      parts.push(`Ennemis ${game.enemies.length}`);
+      if (p1) parts.push(`Flèches ${p1.quiver.length}`);
+      return parts.join("  ·  ");
+    }
+  });
+}
 
 // Initialisation au démarrage
 fitCanvas();
