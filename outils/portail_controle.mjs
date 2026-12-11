@@ -1,4 +1,4 @@
-// Portal check: 7 cards, no console error, captures at three widths, slideshow timing.
+// Portal check: 8 cards, no console error, captures at three widths, slideshow timing.
 // Usage: node outils/portail_controle.mjs <portal folder> <out folder>
 import { createRequire } from 'module';
 const { chromium } = createRequire('/home/louisrouanet/outils/arx-playwright/package.json')('playwright');
@@ -25,7 +25,12 @@ for (const [name, w, h] of [['grand', 1920, 1080], ['moyen', 1280, 800], ['table
     await page.goto(pathToFileURL(path.join(portal, 'index.html')).href);
     await page.waitForTimeout(600);
     const n = await page.locator('ul > li').count();
-    check(n === 7, `${name}/${mode}: ${n} cartes`);
+    check(n === 8, `${name}/${mode}: ${n} cartes`);
+    const rows = await page.evaluate(() => { const tops = [...document.querySelectorAll('ul > li')].map((li) => Math.round(li.getBoundingClientRect().top)); const m = new Map(); tops.forEach((t) => m.set(t, (m.get(t) || 0) + 1)); return [...m.values()].join('+'); });
+    const expect = { 'grand/complet': '1+3+3+1', 'moyen/complet': '1+3+3+1', 'tablette/complet': '1+2+2+2+1', 'grand/compact': '4+4', 'moyen/compact': '4+4', 'tablette/compact': '3+3+2', 'mobile/complet': '1+1+1+1+1+1+1+1' }[name + '/' + mode];
+    check(rows === expect, `${name}/${mode}: rangées ${rows}`);
+    const centred = await page.evaluate(() => { const ul = document.querySelector('ul').getBoundingClientRect(); const last = document.querySelector('ul > li:last-child').getBoundingClientRect(); return Math.abs((last.left + last.right) / 2 - (ul.left + ul.right) / 2) < 3; });
+    if (rows.endsWith('+1') && name !== 'mobile') check(centred, `${name}/${mode}: dernière carte centrée`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     check(!over, `${name}/${mode}: pas de défilement horizontal`);
     await page.screenshot({ path: path.join(out, `${name}-${mode}.png`), fullPage: true });

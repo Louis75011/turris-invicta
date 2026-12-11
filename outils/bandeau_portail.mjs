@@ -1,4 +1,4 @@
-// Share banner of the portal (1200x630): title plus a mosaic of the seven games.
+// Share banner of the portal (1200x630): title plus a mosaic of the eight games (4 + 4).
 // Usage: node outils/bandeau_portail.mjs <portal folder>   (writes img/partage.jpg in it)
 import { createRequire } from 'module';
 import path from 'node:path';
@@ -13,6 +13,7 @@ const games = [
   ['turris-invicta', 'Turris Invicta', '#6fb1ff'],
   ['trias-balambiana', 'Trias Balambiana', '#f6c453'],
   ['abyss-ball-mare-nostrum', 'ABYSS BALL', '#45d6c8'],
+  ['castrum-aquilae-obsidio-montis', 'Castrum Aquilae', '#d8d2c5'],
   ['insula-chartarum-bestiarium', 'Insula Chartarum', '#c9a6ff']
 ];
 const url = (g) => pathToFileURL(path.join(portal, 'img', g, 'vignette.jpg')).href;
@@ -26,7 +27,6 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   p { margin: 4px 0 0; text-align: center; font-size: 26px; color: #aeb8e6; }
   .grid { position: absolute; left: 30px; right: 30px; top: 150px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
   figure { grid-column: span 2; margin: 0; border: 3px solid var(--c); border-radius: 12px; overflow: hidden; background: #070b18; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
-  figure:nth-child(5) { grid-column: 2 / span 2; }
   img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
   figcaption { padding: 7px 4px; text-align: center; font-weight: 700; font-size: 19px; color: #0b1020; background: var(--c); }
   .url { position: absolute; bottom: 14px; width: 100%; text-align: center; font-size: 21px; color: #aeb8e6; }
